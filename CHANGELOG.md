@@ -2,6 +2,10 @@
 
 What changed in each version of Movie Royal. Newest first.
 
+## 1.182.3
+- **Fixed: a movie you ✅ Unbanned (pre-approved) could still be refused in Discord.** The 24/7 Discord bot never got the list of pre-approved movies (or the ban rule settings), so it kept blocking them even though the app said they were fine. Now Unban works in Discord too.
+- 🎞️ Kirb's edition: The Phantom Menace is pre-approved once. Kirb watched Star Wars (1977) before the "watch a series in order" rule existed, so the rule wanted The Empire Strikes Back next and wouldn't let anyone pick Episode I. For any other series like that, ✅ Unban the movie on the 🚫 Banned Movies tab.
+
 ## 1.182.2
 - **Fixed: buttons did nothing on anything with an apostrophe in its name.** Rating stars on a song like "I'll Be There For You" did nothing, and the same went for a few delete / give / profile buttons on names with an apostrophe.
 

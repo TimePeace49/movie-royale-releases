@@ -5490,6 +5490,14 @@ function maraPush5Once() {
   save();
 }
 setTimeout(maraPush5Once, 1300);
+// 🎞️ (1.182.3, Derek: Kirb watched Star Wars (1977) before the watch-in-order rule existed, so the rule wanted The Empire Strikes Back next and blocked The Phantom Menace) Kirb's edition pre-approves The Phantom Menace once, same as pressing ✅ Unban on it
+function kirbPhantomOnce() {
+  if (db.settings.kirbPhantomOk || !edition_is('kirb')) return; db.settings.kirbPhantomOk = true;
+  unbanMovie('1893', 'Star Wars: Episode I - The Phantom Menace (1999)');
+  act('discord', 'pre-approved “Star Wars: Episode I - The Phantom Menace (1999)” (watched Star Wars before the watch-in-order rule)', { icon: '✅', who: streamerName(), kind: 'unban' });
+  save(); pushState(); if (cloud.enabled()) cloud.sync(true)?.catch?.(() => {});
+}
+setTimeout(kirbPhantomOnce, 1500);
 function tickerTopOnce() { if (db.settings.tickerTop1) return; db.settings.tickerTop1 = true; const t = db.settings.marathon?.ticker; if (t && t.pos === 'bottom') t.pos = 'top'; save(); } // 📜 (1.167.2, Derek: "the text for paused battles should be the top of the screen not the bottom") a saved bottom moves up once; he can still pick bottom after
 setTimeout(tickerTopOnce, 1400);
 setTimeout(chatTagOffOnce, 900);
