@@ -4,6 +4,10 @@ The big list of what's new in each **latest release** (the version everyone gets
 Test builds (pre-releases) are listed in CHANGELOG.md until they make it into a latest release.
 <!-- A bullet can start with a tag like {songs}, {ed:kirb}, {has:movies} or {!ed:birx}: it is then only shown to the editions it fits (see src/notesfilter.js). No tag = everyone. -->
 
+## v1.182.3: What's new
+- {has:movies} **Fixed: a movie you ✅ Unbanned could still be refused in Discord.** The 24/7 Discord bot never got the list of pre-approved movies, so Unban now works in Discord too.
+- {ed:kirb} 🎞️ **The Phantom Menace can be picked.** Star Wars (1977) was watched before the "watch a series in order" rule existed, so the rule kept asking for The Empire Strikes Back first. Episode I is now pre-approved.
+
 ## v1.182.2: What's new
 - **Fixed: some buttons did nothing on names with an apostrophe** (a wheel or battle entry like "Bob's pick").
 - {songs} **Fixed: rating stars did nothing on songs with an apostrophe in the title** ("I'll Be There For You").
