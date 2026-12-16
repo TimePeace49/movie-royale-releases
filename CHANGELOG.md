@@ -2,11 +2,13 @@
 
 What changed in each version of Movie Royal. Newest first.
 
+## 1.183.1
+- 🤫 Secret mystery spots: a spot's hidden side can be marked secret. Then the app never shows it (not in the spot's settings, not in a share file): it only shows when the wheel lands there and the card pack is opened.
+
 ## 1.183.0
-- 📖 Mystery spots can have an **info card**: a mystery spot's ⚙ has a new box for a paragraph. With it, the card pack says 📨 ENVELOPE with the spot's number, and opening it shows a big card with the hidden picture on the left and the name + paragraph next to it. It stays on stream until you close it (normal mystery cards still close by themselves).
-- 📨 **Mystery Food Wheel** (only in editions that have it ticked on the Editions tab; in Derek's in dev mode): a ready-made wheel with 17 numbered snack envelopes (pictures + a paragraph about each snack: where it's from, what made it famous, fun facts). It lands on a number → open that envelope → click the pack → the snack's card pops up on stream. Each number leaves the wheel when the next spin starts, and chat can't respin it. Ticking it for an edition adds the wheel to that app within a few minutes.
+- 📖 Mystery spots can have an **info card**: a mystery spot's ⚙ has a new box for a paragraph. With it, opening the pack shows a big card with the hidden picture on the left and the name + paragraph next to it. It stays on stream until you close it (normal mystery cards still close by themselves).
+- 🎁 A ready-made wheel for one edition, switched on from the Editions tab (Derek's edition has it in dev mode).
 - A game screen that reconnects (OBS refreshed) while a card pack or info card is up shows it again.
-- Test tab → 🎡 Wheel → 📨 Mystery food wheel: try any envelope on stream, or add a fresh copy with all 17 back.
 
 ## 1.182.3
 - **Fixed: a movie you ✅ Unbanned (pre-approved) could still be refused in Discord.** The 24/7 Discord bot never got the list of pre-approved movies (or the ban rule settings), so it kept blocking them even though the app said they were fine. Now Unban works in Discord too.

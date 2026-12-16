@@ -75,8 +75,9 @@ export function cleanEntry(e) {
   // 🎁 hidden reveal (mystery spot, 1.61.0): the spot's own words / picture are the cover; when it lands, a card pack pops up and
   // the card inside shows the hidden words / picture. Kept even while it's off, so switching it back on doesn't lose them.
   // 📖 (1.183.0, Derek for Kirb's mystery box) `desc` = a paragraph on the card next to the hidden picture (where it's from, fun facts): the card opens as a big info card.
-  const rv = e.reveal && typeof e.reveal === 'object' ? { on: !!e.reveal.on, text: String(e.reveal.text || '').slice(0, 300), image: fileOk(e.reveal.image), desc: String(e.reveal.desc || '').slice(0, 2000) } : null;
+  const rv = e.reveal && typeof e.reveal === 'object' ? { on: !!e.reveal.on, text: String(e.reveal.text || '').slice(0, 300), image: fileOk(e.reveal.image), desc: String(e.reveal.desc || '').slice(0, 2000), secret: !!e.reveal.secret } : null;
   if (rv && !rv.desc) delete rv.desc;
+  if (rv && !rv.secret) delete rv.secret; // (🤫 1.183.1: a secret hidden side is never shown in the app outside Derek's own edition, only when the pack is opened)
   if (rv && (rv.on || rv.text || rv.image || rv.desc)) out.reveal = rv;
   if (type === 'mystery') out.reveal = { text: '', image: '', ...(out.reveal || {}), on: true }; // 🎁 the menu's mystery spot = an ⚡ auto spot with the hidden reveal on
   return out;
