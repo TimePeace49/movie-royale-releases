@@ -1157,7 +1157,7 @@ function edBusy() { const why = [];
 let edPending = null, edPendT = null;
 function edApply(j, why) { const before = edOffNow().length + '|' + JSON.stringify(editionInfo().hide), changed = edSetLive(j); db.editionLive = { ver: PKG.version, at: Date.now(), lists: edLists() }; saveNow();
   if (changed) { edLive.changedAt = Date.now(); const mine = before !== edOffNow().length + '|' + JSON.stringify(editionInfo().hide);
-    try { editionNoMovies(); } catch {} try { syncRewards(); } catch {} try { pushState(); } catch {}
+    try { editionNoMovies(); } catch {} try { syncRewards(); } catch {} try { kirbBoxOnce('live'); } catch {} try { pushState(); } catch {}
     if (mine) { try { broadcast({ type: 'toast', text: '🎭 This edition just got its switches changed: some parts were turned on or off.' }, 'control'); } catch {} try { act('stream', 'The edition switches changed (Editions tab): parts turned on or off', { icon: '🎭', kind: 'editionLive' }); } catch {} } }
   return changed; }
 function edWait() { clearTimeout(edPendT); if (!edPending) return; const busy = edBusy(); if (busy.length) { edLive.waiting = busy; edPendT = setTimeout(edWait, 15000); return; } const j = edPending; edPending = null; edLive.waiting = null; edApply(j, 'waited'); }
@@ -1497,6 +1497,7 @@ wss.on('connection', (ws, req) => {
   if (ws.role === 'control' && live.editionNote && Date.now() - live.editionNote.at < 300000) setTimeout(() => { try { ws.send(JSON.stringify({ type: 'toast', text: brand(live.editionNote.text), ms: 12000 })); } catch {} }, 2500); /* 🚚 moved over from another edition */
   if (ws.role === 'control' && live.liveNote && Date.now() - live.liveNote.at < 120000) setTimeout(() => { try { ws.send(JSON.stringify({ type: 'toast', text: live.liveNote.text })); } catch {} }, 2500); // ⏱️ what happened to the live time while the app was closed
   if (ws.role === 'control' && live.resumeNote && Date.now() - live.resumeNote.at < 120000) setTimeout(() => { try { ws.send(JSON.stringify({ type: 'toast', text: live.resumeNote.text })); } catch {} }, 1500); // 🔄 what came back after a restart
+  if (ws.role === 'overlay') { const R = wheel.revealState(); if (R && !String(R.id).startsWith('test-')) { ws.send(JSON.stringify({ type: 'wheelReveal', stage: 'pack', id: R.id, cover: R.cover, theme: R.theme })); if (R.open) ws.send(JSON.stringify({ type: 'wheelReveal', stage: 'open', id: R.id, cover: R.cover, hidden: R.hidden, theme: R.theme })); } } // (🎁📖 1.183.0: a game screen that (re)connects while a card pack / info card is up shows it too, e.g. OBS refreshed mid-envelope)
   if (ws.role === 'overlay') { ws.send(JSON.stringify(audioMsg())); if (/\bOBS\//.test(ws.ua)) { setTimeout(() => broadcast(audioMsg(), 'overlay'), 200); ws.on('close', () => setTimeout(() => { broadcast(audioMsg(), 'overlay'); pushState(); }, 200)); } } // 🔇 an OBS game screen opened / closed: the app's game screen goes quiet / plays again
   if (ws.role === 'overlay') { ws.send(JSON.stringify(cards.sceneMsg())); if (live.board) ws.send(JSON.stringify({ type: 'gatherBoard', board: { rows: boardRows(), bonus: db.settings.callsOn === false ? 0 : Number(db.settings.callLuck ?? 1), endsAt: live.gather?.endsAt || 0, open: true } })); if (live.phase === 'ended' && !live.claim && !new URL(req.url, 'http://x').searchParams.get('side')) leaveEnded(); /* a popped-out wheel window doesn't count */ ws.send(JSON.stringify(wheel.wheelMsg())); ws.send(JSON.stringify(audioMsg())); ws.send(JSON.stringify(camMsg())); ws.send(JSON.stringify(gfxMsg())); refreshPreview(true); if (live.gather) setTimeout(() => ws.send(JSON.stringify({ type: 'gather', endsAt: live.gather?.endsAt })), 500); }
   pushState();
@@ -2409,6 +2410,37 @@ for (const [key, file] of [['madeKirbportions', 'wheel-of-kirbportions.json']]) 
     db.settings[key] = true; save();
   } catch (e) { console.error('[wheel] ready-made wheel', file, e.message); }
 }
+// 📨 Mystery food wheel for Kirb (1.183.0, Derek: "I just sent Kirb a box with a bunch of envelopes… make a special wheel for him but leave it invisible
+// for now to him" + "added to his wheel pool as mystery food wheel when I tell you to add it"): a ready-made wheel with 17 numbered spots. Each is a 🎁 hidden reveal: it lands → the number pops up on stream (card pack),
+// Kirb opens that envelope on camera, clicks the pack → a big info card with the packaging picture + a paragraph about the snack. The winner
+// leaves the wheel at the next spin (Take the winner off). Only made when the edition extra `kirbBox` is on: Derek ticks it for Kirb's edition on
+// the Control Center's Editions tab (live switch, reaches Kirb's app within minutes); Derek's own app has it in dev mode to try it first.
+const KB_FILE = path.join(ROOT, 'src', 'defaults', 'kirb-mystery-box.json'), KB_PICS = path.join(ROOT, 'src', 'defaults', 'kirb-mystery-box');
+function kbPic(rel) { // the picture that comes with the app → a copy in the uploads folder (so it works like any picture you add yourself)
+  if (!rel || /^(\/uploads\/|https?:)/.test(rel)) return rel || '';
+  const base = path.basename(rel), name = 'kirbbox-' + base, to = path.join(UPLOADS, name);
+  try { if (!fs.existsSync(to)) { fs.mkdirSync(UPLOADS, { recursive: true }); fs.copyFileSync(path.join(KB_PICS, base), to); } return '/uploads/' + name; } catch (e) { console.error('[wheel] mystery box picture', base, e.message); return ''; }
+}
+const kbItems = () => JSON.parse(fs.readFileSync(KB_FILE, 'utf8')).wheel.entries.map(e => ({ n: e.text, name: e.reveal?.text || '', desc: e.reveal?.desc || '', pic: e.reveal?.image || '' }));
+function kirbBoxMake(fresh) {
+  const s = JSON.parse(fs.readFileSync(KB_FILE, 'utf8')).wheel, st = wheel.W();
+  let name = s.name; if (fresh) { let k = 2; while (st.wheels.some(w => w.name === name)) name = `${s.name} (${k++})`; }
+  const w = wheel.newWheel(name, (s.entries || []).map(e => ({ ...e, reveal: { ...(e.reveal || {}), image: kbPic(e.reveal?.image) } })), { title: s.title || '', spinSecs: s.spinSecs || 8, removeWinner: !!s.removeWinner, palette: s.palette || null, ...(s.look ? { look: s.look } : {}), opts: wheel.mergeOpts(s.opts) });
+  wheel.syncVoid(w); st.wheels.push(w); wheelChanged();
+  act('wheel', `📨 The wheel “${w.name}” was added (${w.entries.length} envelopes)`, { icon: '📨', wheel: w.name, kind: 'kirbBox' });
+  return w;
+}
+function kirbBoxOnce(why) {
+  if (!feat('kirbBox') || db.settings.madeKirbBox) return null;
+  db.settings.madeKirbBox = true; save();
+  try {
+    if (wheel.W().wheels.some(w => /mystery (box|food)/i.test(w.name))) return null; // (already there: never a second one by itself)
+    const w = kirbBoxMake(false);
+    setTimeout(() => { try { broadcast({ type: 'toast', text: `📨 New wheel on the 🎡 Wheel tab: “${w.name}”. Spin it, open the envelope with the number it lands on, then click the card pack to see what you got!` }, 'control'); } catch {} }, why === 'start' ? 6000 : 500);
+    return w;
+  } catch (e) { console.error('[wheel] mystery box:', e.message); return null; }
+}
+setTimeout(() => kirbBoxOnce('start'), 2500);
 app.get('/api/wheel/spin-log', (req, res) => { // 🎟️ History → Free spins: every saved spin given, used or given back (newest first)
   const st = wheel.W(), out = [];
   for (const g of st.grants || []) out.push({ at: g.at, kind: g.amount >= 0 ? 'given' : 'taken', name: g.name, n: Math.abs(g.amount), reason: g.reason || '', by: g.by || '' });
@@ -2713,7 +2745,15 @@ async function myMoviesTexts(p) { // what Twitch chat, Movie Royal's Discord bot
   let cloudTxt = null; try { const wk = await import('./cloud-worker.js'), cfg = cloud.buildConfig(), st = { cfg, queue: [], pool: (cfg.pool || []).map(e => ({ ...e })), users: JSON.parse(JSON.stringify(cfg.users || {})), links: { ...(cfg.links || {}) }, looks: {} }; cloudTxt = wk.__test?.myMoviesText(st, p.discordId) || null; } catch (e) { cloudTxt = '(could not make it: ' + e.message + ')'; }
   return { chat: `@${p.twitch || p.name} ${discord.myMoviesText(p.discordId, true)}`, discord: discord.myMoviesText(p.discordId), cloud: cloudTxt };
 }
-app.post('/api/test/reveal', wTry(b => { if (!wheel.W().show) wheel.setShow(true); return wheel.revealTest({ theme: b.theme || null, text: b.text, image: b.image }); })); // 🧪 a pretend mystery card (theme = a holiday to try)
+app.post('/api/kirbbox/add', wTry(() => { if (!feat('kirbBox')) throw new Error('Not part of this edition.'); const w = kirbBoxMake(true); return { id: w.id, name: w.name }; })); // 📨 ➕ a fresh copy of the mystery food wheel (all 17 envelopes back)
+app.get('/api/kirbbox', (req, res) => { if (!feat('kirbBox')) return res.json({ on: false }); try { const w = wheel.W().wheels.find(x => /mystery (box|food)/i.test(x.name)); res.json({ on: true, items: kbItems().map(x => ({ n: x.n, name: x.name, len: x.desc.length })), wheel: w ? { id: w.id, name: w.name, left: w.entries.filter(e => e.on !== false).length } : null, made: !!db.settings.madeKirbBox }); } catch (e) { res.status(400).json({ error: e.message }); } });
+app.post('/api/test/kirbbox-card', wTry(b => { // 🧪 one envelope's card pack + info card on stream (pretend: the wheel doesn't change)
+  if (!feat('kirbBox')) throw new Error('Not part of this edition.');
+  const items = kbItems(), it = items.find(x => String(x.n) === String(b.n)) || items[Math.floor(Math.random() * items.length)];
+  if (!wheel.W().show) wheel.setShow(true);
+  return { ...wheel.revealTest({ theme: b.theme || null, cover: it.n, text: it.name, desc: it.desc, image: kbPic(it.pic) }), n: it.n, name: it.name };
+}));
+app.post('/api/test/reveal', wTry(b => { if (!wheel.W().show) wheel.setShow(true); return wheel.revealTest({ theme: b.theme || null, text: b.text, image: b.image, desc: b.desc, cover: b.cover }); })); // 🧪 a pretend mystery card (theme = a holiday to try)
 app.post('/api/app-style', (req, res) => { const id = String(req.body?.id || '').replace(/[^\w-]/g, '').slice(0, 20); live.appStyle = id || null; res.json({ ok: true }); }); // 🎨 the control panel says which holiday style it shows (🎁 mystery packs match it)
 app.post('/api/wheel/knock', wTry(b => ({ left: wheel.knock(Number(b.delta) || -1) })));
 app.post('/api/wheel/timer', wTry(b => { wheel.roundCmd(b.cmd, b.secs); return { round: wheel.getRound() }; }));
@@ -3226,7 +3266,7 @@ app.post('/api/settings', (req, res) => {
   if (('mapSize' in body || 'raceMax' in body) && live.phase === 'idle') { refreshPreview(true); pushState(); } // 📏 map size / 🏁 race limit changed
   if ('betaUpdates' in body) editionDev(); /* 🎭 dev mode only exists in a dev edition */
   if ('betaUpdates' in body && !db.settings.betaUpdates && edLooking()) { edLookAs(''); brandCache.clear(); lockPage = ''; lockPageFor = ''; } /* 👀 dev mode off = back to your own edition */
-  if ('betaUpdates' in body && db.settings.betaUpdates) maraBattleOnce();
+  if ('betaUpdates' in body && db.settings.betaUpdates) { maraBattleOnce(); kirbBoxOnce('dev'); }
   if ('betaUpdates' in body) chatvoice.ensurePlayer(); // 🔈 the chat voice is dev mode only
   if ('betaUpdates' in body) site.connect(); // 🌐 the viewer website is a dev mode thing for now (Derek, 1.81.2): on/off with dev mode // 🏃 dev mode on: Derek's marathon battle comes with it (once)
   save();

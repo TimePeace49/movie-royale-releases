@@ -5276,7 +5276,7 @@ function wlReveal(m) {
   clearTimeout(wlReveal.t);
   if (m.stage === 'close') return RevealPack.remove(true);
   if (!RevealPack.current() || RevealPack.current().id !== m.id) RevealPack.show($('stage'), { id: m.id, cover: m.cover, theme: m.theme, scale: 1.55, sound: k => SFX.play(k) });
-  if (m.stage === 'open') { RevealPack.open(m.id, m.hidden, m.cover?.text); wlReveal.t = setTimeout(() => RevealPack.remove(true), 14000); }
+  if (m.stage === 'open') { RevealPack.open(m.id, m.hidden, m.cover?.text); if (!m.hidden?.desc) wlReveal.t = setTimeout(() => RevealPack.remove(true), 14000); } // (📖 an info card stays until it's closed: there's a paragraph to read)
 }
 function wlRecentDraw() { $('wlRecent').innerHTML = wlRecent.slice(0, 5).map(r => `<div><i style="background:${esc(r.color)}"></i>${{ spin: '🎡', respin: RX, up: '⬆️', down: '⬇️' }[r.kind] || '🎡'} ${esc(r.text.length > 42 ? r.text.slice(0, 41) + '…' : r.text)}<span class="muted">${esc(r.by?.name || '')} · ${new Date(r.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span></div>`).join(''); }
 function wlBanner(html, ms = 1800) { const b = $('wlBanner'); b.innerHTML = html; b.classList.add('on'); clearTimeout(wlBanner.t); wlBanner.t = setTimeout(() => b.classList.remove('on'), ms); }

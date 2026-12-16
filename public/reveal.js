@@ -1,5 +1,6 @@
 // 🎁 Mystery spot card pack (1.61.0, Derek): when the wheel lands on a hidden reveal spot, a card pack with the spot's cover pops up.
 // Clicking the pack (control panel only) tears the top off and pulls a card out that shows the hidden words / picture.
+// 📖 (1.183.0) A hidden side with a paragraph (`desc`) opens as a big info card instead: picture left, name + paragraph right (Kirb's mystery box).
 // Shared by control.html (clickable) and game.html (the stream follows). Themed for the app's holiday style when that's on.
 (() => {
   const THEMES = {
@@ -67,6 +68,16 @@
   .rvHint { position:absolute; left:-80px; right:-80px; top:${H + 18}px; text-align:center; font:900 22px 'Lilita One', Inter, sans-serif; color:#fff; text-shadow:0 3px 0 #000a, 0 0 18px var(--c); animation:rvPulse 1s ease-in-out infinite alternate; }
   .rvBtns { position:absolute; left:-80px; right:-80px; top:${H + 60}px; display:flex; gap:10px; justify-content:center; pointer-events:auto; }
   .rvBtns button { font:800 14px Inter, sans-serif; padding:9px 16px; border-radius:10px; border:0; cursor:pointer; background:#ffffffdd; color:#2a1250; }
+  .rvLabel.rvNum .rvCv { font-size:96px; line-height:1; color:var(--a); text-shadow:0 4px 0 rgba(0,0,0,.12); }
+  .rvInfo { position:absolute; left:50%; top:50%; width:900px; max-height:600px; transform:translate(-50%, -50%) scale(.25); opacity:0; display:flex; gap:22px; padding:22px 26px 22px 22px; box-sizing:border-box; border-radius:22px; background:radial-gradient(circle at 25% 20%, #fff, var(--cl)); border:8px solid var(--c); box-shadow:0 0 0 3px var(--a), 0 26px 80px rgba(0,0,0,.6); z-index:8; transition:transform .65s cubic-bezier(.2,1.35,.4,1), opacity .3s ease-out; pointer-events:none; }
+  .rvStage.rvInfoOn .rvInfo { transform:translate(-50%, -50%) scale(1); opacity:1; }
+  .rvStage.rvInfoOn .rvPack { opacity:0; transition:opacity .35s ease-in; }
+  .rvIPic { flex:0 0 330px; align-self:stretch; display:flex; align-items:center; justify-content:center; background:#fff; border-radius:16px; padding:10px; box-shadow:inset 0 0 0 2px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.18); }
+  .rvIPic img { max-width:310px; max-height:420px; object-fit:contain; border-radius:10px; }
+  .rvIBody { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; text-align:left; color:var(--ink); }
+  .rvIK { font:900 14px Inter, sans-serif; letter-spacing:2px; color:var(--a); text-transform:uppercase; }
+  .rvIName { font:400 36px/1.04 'Lilita One', Inter, sans-serif; color:var(--ink); word-break:break-word; }
+  .rvIDesc { font:600 17.5px/1.45 Inter, 'Segoe UI', sans-serif; color:#2b2140; white-space:pre-line; overflow:hidden; }
   @keyframes rvFade { from { opacity:0 } to { opacity:1 } }
   @keyframes rvPop { from { transform:scale(.3) rotate(-12deg); opacity:0 } to { transform:none; opacity:1 } }
   @keyframes rvWiggle { 0%, 70%, 100% { transform:rotate(0) } 76% { transform:rotate(-4deg) } 82% { transform:rotate(4deg) } 88% { transform:rotate(-3deg) } 94% { transform:rotate(2deg) } }
@@ -88,16 +99,17 @@
     /** host: the element to cover; o = { id, cover:{text,image}, theme, clickable, onOpen(id), onClose(id), scale, fixed, sound(k) } */
     show(host, o) {
       addCss(); if (cur && cur.id === o.id) return cur.el; R.remove();
-      const th = theme(o.theme), el = document.createElement('div');
+      const th = theme(o.theme), el = document.createElement('div'), info = !!o.cover?.info; // (📖 1.183.0: an info card inside, like Kirb's numbered snack envelopes)
+      const head = info ? '📨 ENVELOPE' : th.head, num = info && /^\s*#?\d{1,4}\s*$/.test(o.cover?.text || '');
       el.className = 'rvWrap' + (o.fixed ? ' rvFixed' : '') + (o.clickable ? ' rvClick' : '');
       el.innerHTML = `<div class="rvDim"></div><div class="rvStage" style="${vars(th)}${o.scale ? `transform:scale(${o.scale});` : ''}">
         <div class="rvPack" title="${o.clickable ? 'Click to open the pack' : ''}">
           <div class="rvBack"></div>
           <div class="rvCard"><div class="rvCardIn rvBlank"></div></div>
-          <div class="rvFoil rvBody">${fxSpans(th)}<div class="rvLabel"><div class="rvK">${esc(th.head)}</div>${o.cover?.image ? `<img src="${esc(o.cover.image)}" alt="">` : ''}${o.cover?.text ? `<div class="rvCv">${esc(o.cover.text)}</div>` : ''}</div><div class="rvBrand">🎁 MOVIE ROYAL</div><div class="rvCrimp"></div></div>
+          <div class="rvFoil rvBody">${fxSpans(th)}<div class="rvLabel${num ? ' rvNum' : ''}"><div class="rvK">${esc(head)}</div>${o.cover?.image ? `<img src="${esc(o.cover.image)}" alt="">` : ''}${o.cover?.text ? `<div class="rvCv">${esc(o.cover.text)}</div>` : ''}</div><div class="rvBrand">🎁 MOVIE ROYAL</div><div class="rvCrimp"></div></div>
           <div class="rvFoil rvTop"><div class="rvCrimp"></div><span class="rvFx" style="left:12px;top:22px;opacity:.5;font-size:24px">${th.fx[1]}</span><span class="rvFx" style="right:12px;top:22px;opacity:.5;font-size:24px">${th.fx[2]}</span><div class="rvTearLine">✂ TEAR HERE ✂</div></div>
         </div>
-        <div class="rvHint">${o.clickable ? `👆 Click the pack to open it!${o.fixed ? ' <small style="opacity:.7">(or press Enter)</small>' : ''}` : '🎁 What\'s inside…?'}</div>
+        <div class="rvHint">${o.clickable ? (info ? `📨 Open envelope ${num ? '#' : ''}${esc(String(o.cover.text).trim().replace(/^#/, ''))}, then click the pack!` : '👆 Click the pack to open it!') + (o.fixed ? ' <small style="opacity:.7">(or press Enter)</small>' : '') : info ? `📨 Open envelope ${num ? '#' : ''}${esc(String(o.cover.text).trim().replace(/^#/, ''))}!` : '🎁 What\'s inside…?'}</div>
         ${o.fixed ? '<div class="rvBtns"><button data-rv="close" title="Close it here and on stream without opening it">✕ Close without opening</button></div>' : ''}
       </div>`;
       let dlg = null; const pack = el.querySelector('.rvPack');
@@ -118,13 +130,19 @@
       if (!cur || (id && cur.id !== id) || cur.open) return;
       cur.open = true; clearInterval(cur.shakeT);
       const { el, o } = cur, th = theme(o.theme), pack = el.querySelector('.rvPack'), stage = el.querySelector('.rvStage');
+      if (hidden?.desc) { // 📖 an info card: picture on the left, name + a paragraph on the right (it pops out of the pack, bigger than the card)
+        const n = String(coverText ?? o.cover?.text ?? '').trim().replace(/^#/, ''), inf = document.createElement('div'); inf.className = 'rvInfo';
+        inf.innerHTML = `${hidden.image ? `<div class="rvIPic"><img src="${esc(hidden.image)}" alt=""></div>` : ''}<div class="rvIBody"><div class="rvIK">${o.cover?.info ? '📨 Envelope' : '🎁 Mystery spot'}${n ? ' ' + (/^\d+$/.test(n) ? '#' : '') + esc(n) : ''}</div><div class="rvIName">${esc(hidden.text || '')}</div><div class="rvIDesc">${esc(hidden.desc)}</div></div>`;
+        stage.appendChild(inf);
+        const big = hidden.desc.length > 520 ? 16.5 : 17.5; inf.querySelector('.rvIDesc').style.fontSize = big + 'px';
+      }
       const ci = el.querySelector('.rvCardIn'); ci.classList.remove('rvBlank');
       ci.innerHTML = `<div class="rvFrame"></div><span class="rvCorner tl">${th.fx[0]}</span><span class="rvCorner br">${th.fx[0]}</span><div class="rvFHead">${esc(th.face)}</div>${hidden?.image ? `<img class="rvFImg" src="${esc(hidden.image)}" alt="">` : ''}${hidden?.text ? `<div class="rvFText" style="font-size:${hidden.image ? Math.min(30, textSize(hidden.text)) : textSize(hidden.text)}px">${esc(hidden.text)}</div>` : ''}<div class="rvFFoot">🎁 ${esc(coverText || o.cover?.text || 'Mystery spot')}</div><div class="rvHolo"></div>`;
       pack.classList.add('rvOpening', 'rvTorn'); o.sound?.('packTear');
       for (let i = 0; i < 16; i++) { const b = document.createElement('i'); b.className = 'rvBit'; b.style.cssText = `--dx:${Math.round(Math.random() * 360 - 120)}px;--dy:${Math.round(-60 - Math.random() * 220)}px;--r:${Math.round(Math.random() * 720 - 360)}deg;left:${20 + Math.random() * 60}%;animation-delay:${(Math.random() * .25).toFixed(2)}s;background:${i % 3 ? th.c : '#fff'}`; pack.appendChild(b); }
       el.querySelector('.rvHint').textContent = '';
       setTimeout(() => cur?.el === el && pack.classList.add('rvRise'), 600);
-      setTimeout(() => { if (cur?.el !== el) return; pack.classList.add('rvOut'); const bu = document.createElement('div'); bu.className = 'rvBurst'; stage.appendChild(bu); o.sound?.('cardReveal');
+      setTimeout(() => { if (cur?.el !== el) return; if (hidden?.desc) stage.classList.add('rvInfoOn'); else pack.classList.add('rvOut'); const bu = document.createElement('div'); bu.className = 'rvBurst'; stage.appendChild(bu); o.sound?.('cardReveal');
         const btns = el.querySelector('.rvBtns'); if (btns) { btns.innerHTML = '<button data-rv="close">✕ Close (here and on stream)</button>'; btns.querySelector('button').addEventListener('click', () => o.onClose?.(o.id)); }
       }, 1650);
     },

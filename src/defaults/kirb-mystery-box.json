@@ -1,0 +1,326 @@
+{
+ "movieRoyal": "wheel",
+ "v": 1,
+ "from": "TimePeace49",
+ "app": "1.183.0",
+ "wheel": {
+  "name": "📨 Mystery Food Wheel",
+  "title": "📨 Mystery Food Wheel",
+  "spinSecs": 8,
+  "removeWinner": true,
+  "palette": [
+   "#ef4444",
+   "#f59e0b",
+   "#22c55e",
+   "#3b82f6",
+   "#a855f7",
+   "#ec4899",
+   "#14b8a6",
+   "#f97316",
+   "#6366f1"
+  ],
+  "look": {
+   "bg": "#FFFFFF",
+   "bgImage": "",
+   "rim": "#2a1846",
+   "bulbs": true,
+   "pointer": "#ffffff",
+   "hub": "📨",
+   "hubImage": "",
+   "lines": "transparent",
+   "font": "Inter",
+   "textScale": 1.25,
+   "textColor": ""
+  },
+  "opts": {
+   "speed": 1,
+   "confetti": true,
+   "ticks": true,
+   "winSound": true,
+   "recent": true,
+   "showPct": false,
+   "chat": true,
+   "bankRespin": false,
+   "growPct": 10,
+   "rules": true,
+   "round": {
+    "on": false,
+    "len": 2,
+    "unit": "min"
+   },
+   "collide": {
+    "on": true,
+    "secs": 5
+   },
+   "points": {
+    "respin": false,
+    "move": false,
+    "up": false,
+    "down": false,
+    "grow": false,
+    "shrink": false
+   },
+   "void": {
+    "on": false,
+    "label": "VOID",
+    "weight": 1,
+    "color": "#0b0b12",
+    "landings": 5,
+    "doomsday": false,
+    "monthly": true
+   },
+   "pop": {
+    "on": false,
+    "sub": false,
+    "gift": false,
+    "bits": false,
+    "money": false,
+    "grow": false,
+    "shrink": false,
+    "spins": false,
+    "unvoid": false
+   },
+   "chatLock": true
+  },
+  "entries": [
+   {
+    "text": "1",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Durian Candy",
+     "desc": "Durian is called the King of Fruits in Southeast Asia, and it's also the stinkiest: Singapore banned it from its subway trains back in 1988, and hotels all over the region post “no durian” signs. Its name comes from duri, the Malay word for thorn, because the fruit is covered in spikes. This bag is from Chunguang, a candy maker on Hainan Island in southern China that's best known for coconut candy. People describe the smell as anything from sweet custard to onions to old gym socks. Good luck!",
+     "image": "kirb-mystery-box/01.jpg"
+    }
+   },
+   {
+    "text": "2",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Strawberry Kit Kat",
+     "desc": "Kit Kat was born in York, England in the 1930s, but Japan turned it into a flavor lab, and it all started with strawberry in 2000 (first tried out in Hokkaido). Japan has made more than 300 flavors since. The name sounds like “kitto katsu”, Japanese for “you will surely win”, so students get Kit Kats as good-luck gifts before big exams. This pink bag is from the “Otona no Amasa” line, which means “grown-up sweetness”: a little less sugary than a normal bar.",
+     "image": "kirb-mystery-box/02.jpg"
+    }
+   },
+   {
+    "text": "3",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Hot Dog Flavored Candy",
+     "desc": "This comes from Archie McPhee, a novelty shop in Seattle famous for gag gifts and the strangest candy flavors on the planet. Inside the retro tin are little red-and-white striped hard candies that taste like hot dog spices mixed with sugar. Archie McPhee also makes hot dog candy canes: the flavor won the shop's yearly contest to pick a new candy cane, and they sold out almost right away. Other flavors they've sold over the years: pickle, bacon, kale, pho and even possum.",
+     "image": "kirb-mystery-box/03.jpg"
+    }
+   },
+   {
+    "text": "4",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Dark Chocolate Crickets with Amaranth Seeds",
+     "desc": "Yes, real crickets! Toasted crickets are mixed with dark chocolate and puffed amaranth seeds into crunchy little clusters. Don Bugito calls itself a “prehispanic snackeria”: it's handmade in San Francisco and inspired by Mexican food from before the Spanish arrived. People in Mexico have eaten bugs like chapulines (grasshoppers) for centuries, and amaranth was a sacred grain of the Aztecs. Crickets are packed with protein and need far less food and water to raise than cattle. The bag warns anyone with a shellfish allergy to skip it, because bugs and shrimp are distant cousins.",
+     "image": "kirb-mystery-box/04.jpg"
+    }
+   },
+   {
+    "text": "5",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "BBQ Grilled Seaweed Roll",
+     "desc": "This is the Big Roll from Tao Kae Noi, Thailand's most famous seaweed snack brand: a sheet of grilled seaweed rolled into a crunchy tube and coated in sweet, smoky BBQ seasoning. The brand's story is so wild it became a movie. Founder Itthipat “Top” Peeradechapan started selling fried seaweed as a teenager and turned it into one of Thailand's biggest snack companies, and the 2011 Thai film The Billionaire tells his story. The name Tao Kae Noi means “little boss”.",
+     "image": "kirb-mystery-box/05.jpg"
+    }
+   },
+   {
+    "text": "6",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Octopus in Garlic Sauce",
+     "desc": "Tinned seafood is a big deal on the coasts of Spain and Portugal: fancy tins are given as gifts, and some restaurants serve nothing but canned fish. Octopus in garlic and oil is a classic tapas snack, and in Galicia, Spain, there are restaurants called pulperías that only serve octopus. Fun facts about what's inside: an octopus has three hearts, blue blood and a mini brain in each of its eight arms. Pro tip: some cheaper “octopus” tins actually hold giant squid, so check the label!",
+     "image": "kirb-mystery-box/06.jpg"
+    }
+   },
+   {
+    "text": "7",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Kopiko Cappuccino Candy",
+     "desc": "Kopiko comes from Indonesia, where the company Mayora has made it since 1982 with real coffee extract, so each piece is like a tiny cup of coffee. It's named after kōpiko, a Hawaiian plant related to coffee. Kopiko has even been to space: astronauts on the International Space Station had it at their Thanksgiving dinner in 2017. If it looks familiar, you might watch K-dramas: Kopiko keeps popping up in shows like Vincenzo and Hometown Cha-Cha-Cha, where tired characters grab one for a boost. Today it's sold in more than 80 countries.",
+     "image": "kirb-mystery-box/07.jpg"
+    }
+   },
+   {
+    "text": "8",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "New York Cheesecake Kit Kat",
+     "desc": "Crispy wafers in a creamy, tangy cheesecake coating, from Japan! Check out the bag: this edition teamed up with a Spider-Man movie, which makes sense, because Peter Parker is a New Yorker from Queens. The flavor first showed up in 2017 as a Kit Kat Chunky in the UK, with the New York skyline on the wrapper, and Germany later made it its flavor of the year. Japan is the world capital of strange Kit Kats, with over 300 flavors since 2000, from wasabi to sake to soy sauce.",
+     "image": "kirb-mystery-box/08.jpg"
+    }
+   },
+   {
+    "text": "9",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Toxic Waste Sour Candy",
+     "desc": "Toxic Waste Hazardously Sour Candy hit stores in 2001 in its famous little yellow toxic-waste drum. The makers, Candy Dynamics, wanted a candy so sour that kids would love it and grown-ups would struggle to handle it, and it stays sour all the way through, not just on the outside. The Toxic Waste Challenge: keep one in your mouth as long as you can without spitting it out. The same brand makes Slime Licker, the sour liquid candy that blew up on TikTok. Flavors: apple, watermelon, lemon, blue raspberry and black cherry.",
+     "image": "kirb-mystery-box/09.jpg"
+    }
+   },
+   {
+    "text": "10",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Salmiakki",
+     "desc": "Salmiakki is Finland's favorite candy, and most of the rest of the world thinks it's a prank. It's licorice flavored with salmiak salt (ammonium chloride), which gives it a salty, tingly, almost numbing zing. The word first shows up in Finnish writing in 1774, in a recipe for a plague remedy, and for a long time salmiak was sold in pharmacies as medicine. The classic shape is a little black diamond. Fazer has been making candy in Helsinki since 1891, and Finns even put salmiakki in ice cream and vodka.",
+     "image": "kirb-mystery-box/10.jpg"
+    }
+   },
+   {
+    "text": "11",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Matcha Kit Kat",
+     "desc": "The green Kit Kat is flavored with matcha: powdered green tea, the same tea that's whisked into a frothy drink in a traditional Japanese tea ceremony. Nestlé Japan launched it in 2004, and it became one of Japan's most famous souvenirs: tourists carry them home by the suitcase. This bag says “koi matcha”, which means rich matcha, so expect a little bitterness under the sweet. There's even a fancier version made with matcha from Uji, a town near Kyoto that has grown famous tea for hundreds of years.",
+     "image": "kirb-mystery-box/11.jpg"
+    }
+   },
+   {
+    "text": "12",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Dill Pickle Balls",
+     "desc": "Pickle Balls are crunchy corn puffs covered in dill pickle seasoning, made by Vlasic, the pickle company with the stork mascot. The name is a joke on pickleball, the paddle game that's become one of America's fastest-growing sports, and Vlasic leaned right into it by sponsoring the Association of Pickleball Players. Fun fact: pickleball was invented in 1965 on Bainbridge Island, near Seattle, by three dads looking for something to keep their kids busy. And the “dill” in dill pickle is an herb related to parsley.",
+     "image": "kirb-mystery-box/12.jpg"
+    }
+   },
+   {
+    "text": "13",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Muscat Gummy Candy",
+     "desc": "Kasugai is a candy company from Nagoya, Japan, founded in 1928, and its fruit gummies are some of the most popular Japanese candy in America. Muscat is a green grape famous for its sweet, flowery smell. In Japan, premium muscat grapes like Shine Muscat are a luxury given as fancy gifts, with a single bunch costing as much as a nice dinner. Muscat is the second-oldest flavor in Kasugai's gummy line, the gummies are made with real fruit juice, and every piece is wrapped on its own.",
+     "image": "kirb-mystery-box/13.jpg"
+    }
+   },
+   {
+    "text": "14",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Hi Tempura Seaweed: Mushroom & Black Pepper",
+     "desc": "Hi Tempura is seaweed dipped in tempura batter and fried until it crackles, made by Tao Kae Noi, the Thai seaweed snack brand, in mushroom and black pepper flavor. Tempura itself goes back to Portuguese missionaries and traders who brought batter frying to Japan in the 1500s; the name may come from the Latin “tempora”, the holy days when Catholics skipped meat and ate fish and vegetables. Seaweed is one of the fastest-growing living things on Earth: giant kelp can grow more than a foot in a single day.",
+     "image": "kirb-mystery-box/14.jpg"
+    }
+   },
+   {
+    "text": "15",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Lay's Grilled Prawn & Seafood Sauce",
+     "desc": "This Lay's is from Thailand, where chip flavors get way wilder than back home: think green curry, salted egg and spicy squid. This “2 in 1” bag mixes two kinds of chips: grilled prawn, and seafood sauce, the spicy, sour green-chili dip that Thais eat with grilled seafood at the beach. The bear on the bag is Butterbear (Nong Noey), a bakery mascot whose dance videos made it one of Thailand's biggest celebrities. Lay's itself started in 1932, when Herman Lay sold potato chips out of the trunk of his car in the American South.",
+     "image": "kirb-mystery-box/15.jpg"
+    }
+   },
+   {
+    "text": "16",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Ketchup Candy Cane",
+     "desc": "Archie McPhee, the Seattle novelty shop, has a yearly tradition of candy canes nobody asked for: pickle, bacon, kale, mac and cheese, pho, and in 2020, ketchup. They look like normal red-and-white candy canes but taste like sweet, tangy tomato ketchup. Fun fact: ketchup was once sold as medicine! In the 1830s, American doctors sold tomato ketchup pills as a cure for things like indigestion. And the word ketchup probably comes from a fermented fish sauce from Southeast Asia, with no tomatoes in it at all.",
+     "image": "kirb-mystery-box/16.jpg"
+    }
+   },
+   {
+    "text": "17",
+    "weight": 1,
+    "color": null,
+    "rule": "",
+    "on": true,
+    "type": "timer",
+    "reveal": {
+     "on": true,
+     "text": "Heksehyl Salmiak Drop",
+     "desc": "Heksehyl means “witch's howl” in Danish, and it comes from Toms, one of Denmark's biggest candy companies; that's why there's a witch flying across the moon on the bag. It's soft pressed licorice with a salmiak filling: the salty, tingly ammonium chloride flavor that Scandinavians love and most Americans fear. In the Netherlands it's sold as Heksendrop (“witch drop”), and the Dutch eat more licorice per person than almost anyone on Earth. It's vegan too, with no gelatin, and only natural colors and flavors.",
+     "image": "kirb-mystery-box/17.jpg"
+    }
+   }
+  ]
+ }
+}

@@ -74,8 +74,10 @@ export function cleanEntry(e) {
   if (type === 'timermax') { out.maxWins = Math.round(num(e.maxWins, 1, 1, 1000)); out.wins = Math.round(num(e.wins, 0, 0, 1000)); out.maxedOff = !!e.maxedOff; } // a timer spot that can only win so many times a night
   // 🎁 hidden reveal (mystery spot, 1.61.0): the spot's own words / picture are the cover; when it lands, a card pack pops up and
   // the card inside shows the hidden words / picture. Kept even while it's off, so switching it back on doesn't lose them.
-  const rv = e.reveal && typeof e.reveal === 'object' ? { on: !!e.reveal.on, text: String(e.reveal.text || '').slice(0, 300), image: fileOk(e.reveal.image) } : null;
-  if (rv && (rv.on || rv.text || rv.image)) out.reveal = rv;
+  // 📖 (1.183.0, Derek for Kirb's mystery box) `desc` = a paragraph on the card next to the hidden picture (where it's from, fun facts): the card opens as a big info card.
+  const rv = e.reveal && typeof e.reveal === 'object' ? { on: !!e.reveal.on, text: String(e.reveal.text || '').slice(0, 300), image: fileOk(e.reveal.image), desc: String(e.reveal.desc || '').slice(0, 2000) } : null;
+  if (rv && !rv.desc) delete rv.desc;
+  if (rv && (rv.on || rv.text || rv.image || rv.desc)) out.reveal = rv;
   if (type === 'mystery') out.reveal = { text: '', image: '', ...(out.reveal || {}), on: true }; // 🎁 the menu's mystery spot = an ⚡ auto spot with the hidden reveal on
   return out;
 }
@@ -422,7 +424,7 @@ function landed(w, rec) {
 // ---------- 🎁 hidden reveal (mystery spots) ----------
 // Lands on a mystery spot: a card pack with the spot's cover pops up on stream and in the control panel. You click the pack
 // (only in the control panel), the top tears off and a card comes out with the hidden words / picture. The stream follows.
-const isMystery = e => !!((e?.reveal?.on || e?.type === 'mystery') && (e.reveal?.text || e.reveal?.image));
+const isMystery = e => !!((e?.reveal?.on || e?.type === 'mystery') && (e.reveal?.text || e.reveal?.image || e.reveal?.desc));
 const revealMsg = extra => ({ type: 'wheelReveal', theme: hooks.theme() || null, ...extra });
 function revealPack(w, rec) {
   const st = W(); st.reveal = { id: rec.id, wheelId: w.id, entryId: rec.entryId, cover: rec.mystery, open: false, at: Date.now() }; save();
@@ -434,7 +436,7 @@ export function revealOpen(id) {
   const R = st.reveal; if (!R || (id && R.id !== id)) throw new Error('That card pack is gone (the wheel spun again).');
   if (R.open) return { already: true, hidden: R.hidden };
   const w = getWheel(R.wheelId), e = w?.entries.find(x => x.id === R.entryId); if (!e?.reveal) throw new Error('That spot has no hidden side any more.');
-  const hidden = { text: e.reveal.text || '', image: e.reveal.image || '' };
+  const hidden = { text: e.reveal.text || '', image: e.reveal.image || '', ...(e.reveal.desc ? { desc: e.reveal.desc } : {}) };
   Object.assign(R, { open: true, hidden, openedAt: Date.now() });
   const rec = st.history.find(h => h.id === R.id); if (rec) rec.revealed = hidden;
   if (st.last?.id === R.id) st.last.revealed = hidden;
@@ -450,8 +452,9 @@ export function revealOpen(id) {
 export function revealClose(quiet) { const st = W(), had = !!st.reveal; st.reveal = null; if (had && !quiet) save(); if (had || !quiet) hooks.broadcast(revealMsg({ stage: 'close' })); return {}; } // (a Close click always reaches every screen, even if the pack was already gone here)
 export const revealState = () => { const R = W().reveal; return R ? { id: R.id, cover: R.cover, open: R.open, hidden: R.open ? R.hidden : null, theme: hooks.theme() || null } : null; };
 /** 🧪 Test tab: a pretend mystery card (nothing on the wheel changes); theme = a holiday id to try its pack */
-export function revealTest({ theme, text, image } = {}) {
-  const st = W(), id = 'test-' + uid(); st.reveal = { id, test: true, cover: { text: '❓ Mystery spot', image: '' }, open: false, hiddenTest: { text: text || '🎉 You found the secret: free respins for everyone!', image: image || '' }, theme: theme || null };
+export function revealTest({ theme, text, image, desc, cover } = {}) {
+  const st = W(), id = 'test-' + uid(); desc = String(desc || '').slice(0, 2000);
+  st.reveal = { id, test: true, cover: { text: cover ? String(cover).slice(0, 200) : '❓ Mystery spot', image: '', ...(desc ? { info: true } : {}) }, open: false, hiddenTest: { text: text || '🎉 You found the secret: free respins for everyone!', image: image || '', ...(desc ? { desc } : {}) }, theme: theme || null };
   hooks.broadcast({ type: 'wheelReveal', theme: theme || hooks.theme() || null, stage: 'pack', id, cover: st.reveal.cover, test: true });
   return { id };
 }
@@ -546,7 +549,7 @@ function run({ kind, by, wheelId, force }) { // force = a spot id to land on (Te
     from: kind === 'spin' ? null : prev ? { entryId: prev.entryId, text: prev.text, pct: prev.pct } : null };
   if (type === 'countdown' || type === 'autocount') { rec.countBefore = s.e.count; if (s.e.autoKnock && s.e.count > 0) { s.e.count--; rec.knocked = true; } rec.countLeft = s.e.count; }
   if (by.source === 'void' && type !== 'void') rec.voided = true;
-  if (isMystery(s.e) && type !== 'void' && by.source !== 'void') rec.mystery = { text: s.e.text, image: s.e.image || '' }; // 🎁 (the cover: the hidden side only goes out when you open the pack)
+  if (isMystery(s.e) && type !== 'void' && by.source !== 'void') rec.mystery = { text: s.e.text, image: s.e.image || '', ...(s.e.reveal?.desc ? { info: true } : {}) }; // 🎁 (the cover: the hidden side only goes out when you open the pack; 📖 info = it opens as a big info card)
   if (st.reveal) revealClose(true); // (a new spin: an open card pack goes away)
   st.history.push(rec); if (st.history.length > 50000) st.history = st.history.slice(-50000);
   w.rot = mod(to, TAU);
